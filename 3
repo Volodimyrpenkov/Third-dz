@@ -1,0 +1,325 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        // Настройка кодировки для корректного отображения кириллицы
+        Console.OutputEncoding = Encoding.UTF8;
+        Console.InputEncoding = Encoding.UTF8;
+
+        // Если переданы аргументы командной строки, можно сразу обработать задания 10 или 11
+        if (args.Length > 0)
+        {
+            Console.WriteLine($"Получен аргумент командной строки: \"{args[0]}\"");
+            Console.WriteLine("Выберите, какое задание выполнить для этого аргумента:");
+            Console.WriteLine("10 - Все перестановки символов");
+            Console.WriteLine("11 - Частотный анализ символов");
+            Console.WriteLine("0  - Перейти в главное меню");
+            Console.Write("Ваш выбор: ");
+            string argChoice = Console.ReadLine();
+
+            if (argChoice == "10")
+            {
+                Task10(args[0]);
+                return;
+            }
+            else if (argChoice == "11")
+            {
+                Task11(args[0]);
+                return;
+            }
+        }
+
+        // Главное меню для остальных заданий
+        while (true)
+        {
+            Console.WriteLine("\n================ МЕНЮ ЗАДАНИЙ ================");
+            Console.WriteLine("1  - Количество четных, нечетных и уникальных элементов массива");
+            Console.WriteLine("2  - Количество значений массива меньше заданного числа");
+            Console.WriteLine("3  - Поиск последовательности из 3 чисел в массиве");
+            Console.WriteLine("4  - Общие элементы двух массивов без повторений");
+            Console.WriteLine("5  - Мин. и макс. значения в двумерном массиве");
+            Console.WriteLine("6  - Подсчет количества слов в предложении");
+            Console.WriteLine("7  - Переворот каждого слова в предложении");
+            Console.WriteLine("8  - Подсчет количества гласных букв в предложении");
+            Console.WriteLine("9  - Подсчет количества вхождений подстроки в строку");
+            Console.WriteLine("10 - Все возможные перестановки символов строки");
+            Console.WriteLine("11 - Частотный анализ символов строки");
+            Console.WriteLine("0  - Выход");
+            Console.Write("Выберите номер задания: ");
+
+            string choice = Console.ReadLine();
+            Console.WriteLine();
+
+            switch (choice)
+            {
+                case "1": Task1(); break;
+                case "2": Task2(); break;
+                case "3": Task3(); break;
+                case "4": Task4(); break;
+                case "5": Task5(); break;
+                case "6": Task6(); break;
+                case "7": Task7(); break;
+                case "8": Task8(); break;
+                case "9": Task9(); break;
+                case "10":
+                    Console.Write("Введите строку для перестановок: ");
+                    Task10(Console.ReadLine());
+                    break;
+                case "11":
+                    Console.Write("Введите текст для частотного анализа: ");
+                    Task11(Console.ReadLine());
+                    break;
+                case "0": return;
+                default:
+                    Console.WriteLine("Неверный ввод. Попробуйте снова.");
+                    break;
+            }
+        }
+    }
+
+    // Задание 1: Четные, нечетные, уникальные элементы
+    static void Task1()
+    {
+        int[] arr = { 1, 2, 3, 2, 4, 5, 5, 6, 7, 8, 8, 9 };
+        Console.WriteLine("Массив: " + string.Join(" ", arr));
+
+        int evenCount = arr.Count(x => x % 2 == 0);
+        int oddCount = arr.Count(x => x % 2 != 0);
+        // Уникальные — количество различных элементов (или те, что встречаются ровно 1 раз)
+        int distinctCount = arr.Distinct().Count();
+        int onlyOnceCount = arr.GroupBy(x => x).Count(g => g.Count() == 1);
+
+        Console.WriteLine($"Четных элементов: {evenCount}");
+        Console.WriteLine($"Нечетных элементов: {oddCount}");
+        Console.WriteLine($"Различных (уникальных по значению) элементов: {distinctCount}");
+        Console.WriteLine($"Элементов, встречающихся только один раз: {onlyOnceCount}");
+    }
+
+    // Задание 2: Количество значений меньше заданного параметра
+    static void Task2()
+    {
+        int[] arr = { 1, 5, 7, 2, 10, 3, 8, 6, 12, 4 };
+        Console.WriteLine("Массив: " + string.Join(" ", arr));
+
+        Console.Write("Введите пороговое число: ");
+        if (int.TryParse(Console.ReadLine(), out int threshold))
+        {
+            int count = arr.Count(x => x < threshold);
+            Console.WriteLine($"Количество элементов меньше {threshold}: {count}");
+        }
+        else
+        {
+            Console.WriteLine("Ошибка ввода числа.");
+        }
+    }
+
+    // Задание 3: Подсчет последовательности из 3 чисел
+    static void Task3()
+    {
+        int[] arr = { 7, 6, 5, 3, 4, 7, 6, 5, 8, 7, 6, 5 };
+        Console.WriteLine("Массив: " + string.Join(" ", arr));
+
+        Console.Write("Введите 3 числа через пробел (например: 7 6 5): ");
+        string[] parts = Console.ReadLine().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length != 3 ||
+            !int.TryParse(parts[0], out int n1) ||
+            !int.TryParse(parts[1], out int n2) ||
+            !int.TryParse(parts[2], out int n3))
+        {
+            Console.WriteLine("Нужно ввести ровно три целых числа через пробел.");
+            return;
+        }
+
+        int count = 0;
+        for (int i = 0; i <= arr.Length - 3; i++)
+        {
+            if (arr[i] == n1 && arr[i + 1] == n2 && arr[i + 2] == n3)
+            {
+                count++;
+            }
+        }
+        Console.WriteLine($"Количество повторений последовательности: {count}");
+    }
+
+    // Задание 4: Общие элементы двух массивов без повторений
+    static void Task4()
+    {
+        int[] arrM = { 1, 2, 3, 4, 5, 2, 3 };
+        int[] arrN = { 3, 4, 4, 5, 6, 7, 3 };
+
+        Console.WriteLine("Массив M: " + string.Join(" ", arrM));
+        Console.WriteLine("Массив N: " + string.Join(" ", arrN));
+
+        // Intersect находит общие элементы и автоматически убирает дубликаты
+        int[] result = arrM.Intersect(arrN).ToArray();
+
+        Console.WriteLine("Общие элементы без повторений: " + string.Join(" ", result));
+    }
+
+    // Задание 5: Минимум и максимум в двумерном массиве
+    static void Task5()
+    {
+        int[,] matrix = {
+            { 12, 45, 7, 23 },
+            { 88, 3, 19, 54 },
+            { 31, 67, 2, 91 }
+        };
+
+        Console.WriteLine("Двумерный массив:");
+        int min = matrix[0, 0];
+        int max = matrix[0, 0];
+
+        for (int i = 0; i < matrix.GetLength(0); i++)
+        {
+            for (int j = 0; j < matrix.GetLength(1); j++)
+            {
+                Console.Write($"{matrix[i, j],4}");
+                if (matrix[i, j] < min) min = matrix[i, j];
+                if (matrix[i, j] > max) max = matrix[i, j];
+            }
+            Console.WriteLine();
+        }
+
+        Console.WriteLine($"Минимальное значение: {min}");
+        Console.WriteLine($"Максимальное значение: {max}");
+    }
+
+    // Задание 6: Подсчет количества слов в предложении
+    static void Task6()
+    {
+        Console.Write("Введите предложение: ");
+        string input = Console.ReadLine();
+
+        char[] separators = { ' ', ',', '.', '!', '?', ';', ':', '-', '\t' };
+        string[] words = input.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+        Console.WriteLine($"Количество слов в предложении: {words.Length}");
+    }
+
+    // Задание 7: Переворот каждого слова в предложении
+    static void Task7()
+    {
+        Console.Write("Введите предложение: ");
+        string input = Console.ReadLine();
+
+        string[] words = input.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        for (int i = 0; i < words.Length; i++)
+        {
+            char[] charArray = words[i].ToCharArray();
+            Array.Reverse(charArray);
+            words[i] = new string(charArray);
+        }
+
+        Console.WriteLine("Результат: " + string.Join(" ", words));
+    }
+
+    // Задание 8: Подсчет количества гласных букв
+    static void Task8()
+    {
+        Console.Write("Введите предложение (поддерживается кириллица и латиница): ");
+        string input = Console.ReadLine().ToLower();
+
+        string vowels = "аеєиіїоуюяёыэaeiouy";
+        int count = input.Count(c => vowels.Contains(c));
+
+        Console.WriteLine($"Количество гласных букв: {count}");
+    }
+
+    // Задание 9: Подсчет количества вхождений подстроки в строку
+    static void Task9()
+    {
+        Console.Write("Введите исходную строку: ");
+        string text = Console.ReadLine();
+
+        Console.Write("Введите подстроку для поиска: ");
+        string sub = Console.ReadLine();
+
+        if (string.IsNullOrEmpty(sub))
+        {
+            Console.WriteLine("Подстрока не может быть пустой.");
+            return;
+        }
+
+        int count = 0;
+        int index = 0;
+
+        while ((index = text.IndexOf(sub, index, StringComparison.OrdinalIgnoreCase)) != -1)
+        {
+            count++;
+            index += sub.Length;
+        }
+
+        Console.WriteLine($"Результат поиска: {count}");
+    }
+
+    // Задание 10: Все возможные перестановки символов строки
+    static void Task10(string str)
+    {
+        if (string.IsNullOrEmpty(str))
+        {
+            Console.WriteLine("Пустая строка.");
+            return;
+        }
+
+        Console.WriteLine($"Перестановки для \"{str}\":");
+        Permute(str.ToCharArray(), 0, str.Length - 1);
+    }
+
+    static void Permute(char[] chars, int left, int right)
+    {
+        if (left == right)
+        {
+            Console.WriteLine(new string(chars));
+        }
+        else
+        {
+            for (int i = left; i <= right; i++)
+            {
+                Swap(ref chars[left], ref chars[i]);
+                Permute(chars, left + 1, right);
+                Swap(ref chars[left], ref chars[i]); // возврат в исходное состояние
+            }
+        }
+    }
+
+    static void Swap(ref char a, ref char b)
+    {
+        char temp = a;
+        a = b;
+        b = temp;
+    }
+
+    // Задание 11: Частотный анализ символов (с учетом регистра)
+    static void Task11(string text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            Console.WriteLine("Пустой текст.");
+            return;
+        }
+
+        Dictionary<char, int> frequency = new Dictionary<char, int>();
+
+        foreach (char c in text)
+        {
+            if (c == ' ') continue; // игнорируем пробелы, как в примере
+
+            if (frequency.ContainsKey(c))
+                frequency[c]++;
+            else
+                frequency[c] = 1;
+        }
+
+        Console.WriteLine($"Частотный анализ для \"{text}\":");
+        foreach (var pair in frequency)
+        {
+            Console.WriteLine($"{pair.Key}: {pair.Value}");
+        }
+    }
+}
